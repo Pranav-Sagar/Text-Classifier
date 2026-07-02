@@ -1,97 +1,276 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <title>Azure Text Insights</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure AI Language Studio</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
+
 <body>
-  <div class="container">
-    <h1>Text Insights</h1>
-    <p>Language detection · PII redaction · Abstractive summarization</p>
 
-    <textarea id="inputText" rows="8" placeholder="Paste text here..."></textarea>
-    <button id="analyzeBtn">Analyze</button>
+<div class="background"></div>
 
-    <div id="results" class="results hidden">
-      <div class="card">
-        <h3>Language</h3>
-        <p id="languageResult"></p>
-      </div>
-      <div class="card">
-        <h3>PII Redacted Text</h3>
-        <p id="piiResult"></p>
-        <ul id="piiEntities"></ul>
-      </div>
-      <div class="card">
-        <h3>Summary</h3>
-        <p id="summaryResult"></p>
-      </div>
-    </div>
-    <p id="errorMsg" class="error"></p>
-  </div>
+<div class="container">
 
-  <script>
-    const btn = document.getElementById("analyzeBtn");
-    const resultsDiv = document.getElementById("results");
-    const errorMsg = document.getElementById("errorMsg");
+    <header>
 
-    btn.addEventListener("click", async () => {
-      const text = document.getElementById("inputText").value.trim();
-      errorMsg.textContent = "";
-      if (!text) {
+        <div class="logo">
+
+            <i class="fa-solid fa-brain"></i>
+
+            <div>
+                <h1>Azure AI Language Studio</h1>
+                <p>Language Detection • PII Redaction • AI Summarization</p>
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <section class="input-card">
+
+        <h2>Analyze Text</h2>
+
+        <p class="subtitle">
+            Enter any paragraph to automatically detect its language,
+            redact sensitive information, and generate an AI-powered summary.
+        </p>
+
+        <textarea
+            id="inputText"
+            rows="10"
+            placeholder="Paste your text here..."></textarea>
+
+        <button id="analyzeBtn">
+
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+
+            Analyze Text
+
+        </button>
+
+        <p id="errorMsg" class="error"></p>
+
+    </section>
+
+
+
+    <section id="results" class="results hidden">
+
+        <div class="result-card">
+
+            <div class="card-header">
+
+                <i class="fa-solid fa-earth-americas"></i>
+
+                <h3>Language Detection</h3>
+
+            </div>
+
+            <div class="result-content">
+
+                <p id="languageResult"></p>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="result-card">
+
+            <div class="card-header">
+
+                <i class="fa-solid fa-user-shield"></i>
+
+                <h3>PII Detection & Redaction</h3>
+
+            </div>
+
+            <div class="result-content">
+
+                <h4>Redacted Text</h4>
+
+                <p id="piiResult"></p>
+
+                <h4>Detected Entities</h4>
+
+                <ul id="piiEntities"></ul>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="result-card">
+
+            <div class="card-header">
+
+                <i class="fa-solid fa-file-lines"></i>
+
+                <h3>AI Summary</h3>
+
+            </div>
+
+            <div class="result-content">
+
+                <p id="summaryResult"></p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <footer>
+
+        Powered by Azure AI Language Service
+
+    </footer>
+
+</div>
+
+
+
+<script>
+
+const btn = document.getElementById("analyzeBtn");
+
+const resultsDiv = document.getElementById("results");
+
+const errorMsg = document.getElementById("errorMsg");
+
+btn.addEventListener("click", async () => {
+
+    const text = document.getElementById("inputText").value.trim();
+
+    errorMsg.textContent = "";
+
+    if (!text) {
+
         errorMsg.textContent = "Please enter some text.";
+
         return;
-      }
 
-      btn.disabled = true;
-      btn.textContent = "Analyzing...";
+    }
 
-      try {
+    btn.disabled = true;
+
+    btn.innerHTML =
+    '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...';
+
+    try {
+
         const res = await fetch("/api/analyze", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text }),
+
+            method: "POST",
+
+            headers: {
+
+                "Content-Type": "application/json"
+
+            },
+
+            body: JSON.stringify({
+
+                text
+
+            })
+
         });
+
         const data = await res.json();
 
         if (data.error) {
-          errorMsg.textContent = data.error;
-          resultsDiv.classList.add("hidden");
-          return;
+
+            errorMsg.textContent = data.error;
+
+            resultsDiv.classList.add("hidden");
+
+            return;
+
         }
 
         document.getElementById("languageResult").textContent =
-          data.language.error
-            ? "Error: " + data.language.error
-            : `${data.language.language} (${data.language.iso6391_code}) — confidence ${data.language.confidence_score}`;
+            data.language.error ?
+            "Error : " + data.language.error :
+            `${data.language.language} (${data.language.iso6391_code}) • Confidence : ${(
+                data.language.confidence_score * 100
+            ).toFixed(2)}%`;
 
         document.getElementById("piiResult").textContent =
-          data.pii.error ? "Error: " + data.pii.error : data.pii.redacted_text;
+            data.pii.error ?
+            "Error : " + data.pii.error :
+            data.pii.redacted_text;
 
         const piiList = document.getElementById("piiEntities");
+
         piiList.innerHTML = "";
+
         if (data.pii.entities) {
-          data.pii.entities.forEach((e) => {
-            const li = document.createElement("li");
-            li.textContent = `${e.category}: "${e.text}" (${e.confidence_score})`;
-            piiList.appendChild(li);
-          });
+
+            data.pii.entities.forEach(e => {
+
+                const li = document.createElement("li");
+
+                li.innerHTML =
+                    `<strong>${e.category}</strong> : ${e.text} (${e.confidence_score})`;
+
+                piiList.appendChild(li);
+
+            });
+
         }
 
         document.getElementById("summaryResult").textContent =
-          data.summary.error
-            ? "Error: " + data.summary.error
-            : (data.summary.summaries || []).join(" ");
+            data.summary.error ?
+            "Error : " + data.summary.error :
+            (data.summary.summaries || []).join(" ");
 
         resultsDiv.classList.remove("hidden");
-      } catch (err) {
-        errorMsg.textContent = "Request failed: " + err.message;
-      } finally {
+
+        resultsDiv.scrollIntoView({
+
+            behavior: "smooth"
+
+        });
+
+    }
+
+    catch (err) {
+
+        errorMsg.textContent = err.message;
+
+    }
+
+    finally {
+
         btn.disabled = false;
-        btn.textContent = "Analyze";
-      }
-    });
-  </script>
+
+        btn.innerHTML =
+        '<i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Text';
+
+    }
+
+});
+
+</script>
+
 </body>
+
 </html>
