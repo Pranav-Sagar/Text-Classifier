@@ -27,46 +27,6 @@ A Flask-based web application powered by **Azure AI Language Service** that demo
 
 ---
 
-## 🚀 Getting Started
-
-### Clone the repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/Azure-AI-Language-Studio.git
-```
-
-### Navigate to the project
-
-```bash
-cd Azure-AI-Language-Studio
-```
-
-### Create a virtual environment
-
-```bash
-python -m venv .venv
-```
-
-### Activate the virtual environment
-
-**Windows**
-
-```bash
-.venv\Scripts\activate
-```
-
-**Linux / macOS**
-
-```bash
-source .venv/bin/activate
-```
-
-### Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
 ### Configure Environment Variables
 
 Create a `.env` file and add:
